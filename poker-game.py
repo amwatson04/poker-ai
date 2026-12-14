@@ -44,6 +44,7 @@ class Game:
         self.playing = True
         self.bots = bots.copy()
         self.hand_bids = {}
+        self.min_raise = BIG_BLIND
 
         for player in names:
             self.player_cards[player] = []
@@ -84,6 +85,8 @@ class Game:
         print(f"{self.players[bb % len(self.players)]} put {self.player_bid_stack[self.players[bb % len(self.players)]]}")
 
     def bid(self):
+        self.min_raise = BIG_BLIND
+
         if len(self.board) == 0:
             turn = self.small_blind_seat() + 2
         else:
@@ -182,6 +185,9 @@ class Game:
                 self.playing = False
 
     def actions_poker(self, player, action, amount):
+        if action == IN_GAME_ACTIONS[3] and amount < self.min_raise:
+            action = IN_GAME_ACTIONS[2]
+
         if action == IN_GAME_ACTIONS[1] or (action == IN_GAME_ACTIONS[2] and self.to_call(player) == 0) or (action == IN_GAME_ACTIONS[0] and self.to_call(player) == 0): #CHECK
             print(f"{player} checked")
 
@@ -196,6 +202,7 @@ class Game:
         elif action == IN_GAME_ACTIONS[3]: #RAISE
             self.put_chips(player, self.to_call(player) + amount)
             self.player_moved.clear()
+            self.min_raise = min(amount + self.to_call(player), self.stacks[player])
             print(f"{player} raised to {self.player_bid_stack[player]}")
 
         self.player_moved.add(player)
