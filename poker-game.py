@@ -189,7 +189,7 @@ class Game:
             raise ValueError(f"{player}: action is not identified {action}")
         if action == IN_GAME_ACTIONS[1] and self.to_call(player)!=0:
             action = IN_GAME_ACTIONS[0]
-        if action == IN_GAME_ACTIONS[3] and amount < self.min_raise:
+        if action == IN_GAME_ACTIONS[3] and amount < self.min_raise and amount < self.stacks[player] - self.to_call(player):
             action = IN_GAME_ACTIONS[2]
 
         if action == IN_GAME_ACTIONS[1] or (action == IN_GAME_ACTIONS[2] and self.to_call(player) == 0) or (action == IN_GAME_ACTIONS[0] and self.to_call(player) == 0): #CHECK
