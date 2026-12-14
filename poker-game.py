@@ -185,6 +185,10 @@ class Game:
                 self.playing = False
 
     def actions_poker(self, player, action, amount):
+        if action not in IN_GAME_ACTIONS:
+            raise ValueError(f"{player}: action is not identified {action}")
+        if action == IN_GAME_ACTIONS[1] and self.to_call(player)!=0:
+            action = IN_GAME_ACTIONS[0]
         if action == IN_GAME_ACTIONS[3] and amount < self.min_raise:
             action = IN_GAME_ACTIONS[2]
 
@@ -200,9 +204,10 @@ class Game:
             print(f"{player} called")
 
         elif action == IN_GAME_ACTIONS[3]: #RAISE
+            if self.min_raise < min(amount, self.stacks[player] - self.to_call(player)):
+                self.min_raise = min(amount, self.stacks[player] - self.to_call(player))
             self.put_chips(player, self.to_call(player) + amount)
             self.player_moved.clear()
-            self.min_raise = min(amount + self.to_call(player), self.stacks[player])
             print(f"{player} raised to {self.player_bid_stack[player]}")
 
         self.player_moved.add(player)
